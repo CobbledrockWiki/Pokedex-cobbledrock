@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokédex CobbleDrock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.png">
+<style>
+/* VOICE everyday reference: a field guide players keep open while exploring
+   IDEA the Pokédex device itself: red shell on top, white screen of entries below
+   PICTURE the working dex: entry list and the open entry side by side
+   COLOUR Pokédex red #d7262e shell, white/graphite screen, type colours as working colours, gold for rare
+   TYPE Rubik 800 display + Rubik text
+   LAYOUT red band with title, search and filters; list left, sticky entry right; phone: list, entry opens on top */
+:root{color-scheme:dark;--bg:#0d110e;--bg2:#121812;--ink:#e9f2e4;--mut:#a8b7a3;--line:#2b3a2a;--soft:#172017;--red:#9be15d;--red2:#1d3a1c;--gold:#f2d45c;--g:#9be15d;--moss:#1d3a1c;--card:#172017}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.shell{background:var(--moss);color:var(--ink);padding:22px max(4vw,16px) 18px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1320px;margin:0 auto}
+.lens{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bff1ff,#2aa8d8 45%,#0b5d86);border:4px solid #fff;box-shadow:0 0 0 3px var(--red2);flex:none}
+.leds{display:flex;gap:6px}.leds i{width:11px;height:11px;border-radius:50%;background:#ffd23f;border:2px solid var(--red2)}.leds i:nth-child(2){background:#5fd068}.leds i:nth-child(3){background:#ff7a7a}
+h1,h2,.head .big{font-family:"Chakra Petch",system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.01em;margin:0;font-weight:700}
+.sub{margin:2px 0 0;opacity:.9;font-size:15px}
+.tabs{margin-left:auto;display:flex;gap:6px;background:#0d110e;padding:4px;border-radius:12px}
+.tabs a{color:var(--ink);text-decoration:none;padding:9px 16px;border-radius:9px;font-weight:500;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:var(--g);color:#0d110e}
+.ctl{max-width:1320px;margin:16px auto 0;display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px}
+.ctl input,.ctl select{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);padding:0 14px;background:var(--bg);color:var(--ink);font-size:16px}
+.ctl input:focus,.ctl select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.screen{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px}
+.count{font-size:14px;color:var(--mut);margin:0 0 8px}
+.list{display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:12px;padding-right:4px}
+.row{display:grid;grid-template-columns:44px 48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;cursor:pointer;min-height:48px;width:100%}
+.row:hover{background:var(--soft)}.row.on{background:var(--soft);border-color:var(--red)}
+.num{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+.nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tys{display:flex;gap:4px}
+.dot{width:12px;height:12px;border-radius:50%}
+.ty{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-size:13px;font-weight:500;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.entry{min-height:60vh}
+.head{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;padding-bottom:14px;border-bottom:3px solid var(--ink)}
+.head .big{font-size:clamp(32px,4.5vw,52px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+.head .dex{font-size:22px;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:4px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+.chip.ob{background:color-mix(in srgb,var(--red) 12%,var(--bg));border-color:color-mix(in srgb,var(--red) 35%,var(--bg))}
+.chip.lb{color:var(--gold);border-color:currentColor;background:none}
+h2{font-size:22px;margin:26px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:14px 0 6px}
+.note{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--bg)}
+.card .k{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:6px}
+.rar{font-weight:700;white-space:nowrap}
+.r0{color:#cfe8c0}.r1{color:#9be15d}.r2{color:#c99bff}.r3{color:var(--gold)}.r4{color:var(--red)}
+.lv{white-space:nowrap;font-variant-numeric:tabular-nums}
+.conds{margin:6px 0 0;padding-left:18px}.conds li{margin:2px 0}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
+.bios{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bios span{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--soft)}
+.evo{display:flex;flex-direction:column;gap:6px}
+.evn{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.evn button{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:500;min-height:44px}
+.evn button.cur{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.how{font-size:14px;color:var(--mut);align-self:center}
+.lnk{background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:0;font-weight:500}
+.empty{color:var(--mut);padding:30px 0}
+.back{display:none}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.brow{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;background:none;text-align:left;width:100%;min-height:44px}
+.brow:hover{background:var(--soft)}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl input{grid-column:1/-1}.screen{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:none}.screen.open .list,.screen.open .count{display:none}.screen:not(.open) .entry{display:none}.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px}.tabs{margin-left:0}}
+a{color:var(--g)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.wh{position:sticky;top:0;z-index:20;background:rgba(13,17,14,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wtop{display:flex;align-items:center;gap:14px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 20px "Chakra Petch",sans-serif;flex:none}
+.brand img{width:40px;height:40px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:10px 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a:hover{color:var(--ink);background:var(--card)}
+nav a[aria-current]{color:#0d110e;background:var(--g)}
+nav a.ext{color:var(--gem)}
+.pk{display:inline-block;width:68px;height:56px;flex:none;image-rendering:pixelated;background:url(sprites.webp) 0 0/2176px auto;vertical-align:middle;margin:-8px -10px -8px -14px}
+.pk.big{width:136px;height:112px;background-size:4352px auto;margin:0 -10px -10px -16px}
+.chip{color:var(--ink)}
+@media(max-width:600px){.brand span{display:none}}
+</style>
+</head>
+<body>
+<header class="wh"><div class="wrap wtop">
+<a class="brand" href="index.html#inicio"><img src="logo.png" alt=""><span>CobbleDrock Wiki</span></a>
+<nav id="nav">
+<a href="index.html#inicio">Início</a><a href="pokedex.html" aria-current="page">Pokédex</a><a href="index.html#maquinas">Máquinas</a><a href="index.html#itens">Itens</a><a href="index.html#habitats">Habitats</a><a href="index.html#formas">Formas</a><a href="index.html#mundo">Mundo</a><a href="index.html#creditos">Créditos</a><a href="index.html#download">Download</a>
+</nav></div></header>
+<header class="shell">
+  <div class="top">
+        <div><h1>Pokédex CobbleDrock</h1><p class="sub">Onde cada Pokémon nasce, como evolui e como conseguir</p></div>
+    <nav class="tabs"><a href="#pokemon" id="tPk" class="on">Pokémon</a><a href="#biomas" id="tBi">Biomas</a></nav>
+  </div>
+  <div class="ctl" id="ctl">
+    <input id="q" type="search" placeholder="Buscar por nome ou número" autocomplete="off">
+    <select id="fTipo"><option value="">Todos os tipos</option></select>
+    <select id="fMet"><option value="">Qualquer forma de obter</option></select>
+    <select id="fBio"><option value="">Qualquer bioma</option></select>
+  </div>
+</header>
+<main class="screen" id="scr">
+  <section><p class="count" id="cnt">Carregando…</p><div class="list" id="list" role="list"></div></section>
+  <section class="entry" id="entry"><p class="empty">Carregando os dados do addon…</p></section>
+</main>
+<script>
+{
+const TIPOS={normal:["Normal","#9a9a7a"],fire:["Fogo","#e8662c"],water:["Água","#3d7fe0"],electric:["Elétrico","#d9b100"],grass:["Planta","#4c9f38"],ice:["Gelo","#3fb3c4"],fighting:["Lutador","#b8322a"],poison:["Venenoso","#93399a"],ground:["Terrestre","#b58a3a"],flying:["Voador","#7d8fe0"],psychic:["Psíquico","#e8487a"],bug:["Inseto","#8ea312"],rock:["Pedra","#a8913a"],ghost:["Fantasma","#62508f"],dragon:["Dragão","#5a3ee0"],dark:["Sombrio","#5a463a"],steel:["Aço","#7b8a9a"],fairy:["Fada","#d36fbd"]};
+const MET={natural:"Spawn natural",bando:"Em bando",lanche:"Poké-lanche",pesca:"Pesca",raid:"Raid",evolucao:"Evolução",ovo:"Ovo (criação)",fossil:"Máquina de fósseis",ritual:"Ritual lendário",ginasio:"Recompensa de ginásio",mega:"Mega Evolução",forma:"Forma especial",habitat:"Habitat do Cobblemon"};
+const RAR=["Comum","Incomum","Raro","Ultra-raro","Alfa"];
+const HAB={c:"Terra",s:"Debaixo d'água",p:"Superfície da água",f:"Fundo da água"};
+const LB={legendary:"Lendário",mythical:"Mítico",ultra_beast:"Ultracriatura",paradox:"Paradoxo",starter:"Inicial",baby:"Bebê",fossil:"Fóssil",mega:"Mega",mega_z:"Mega Z",restricted:"Restrito",alolan_form:"Forma de Alola",galarian_form:"Forma de Galar",hisuian_form:"Forma de Hisui",paldean_form:"Forma de Paldea"};
+const BN={bamboo_jungle:"Selva de bambu",bamboo_jungle_hills:"Colinas de selva de bambu",jungle:"Selva",jungle_edge:"Borda da selva",jungle_edge_mutated:"Borda da selva (variante)",jungle_hills:"Colinas da selva",jungle_mutated:"Selva (variante)",cherry_grove:"Bosque de cerejeiras",extreme_hills:"Colinas com vento",extreme_hills_edge:"Borda das colinas",extreme_hills_mutated:"Colinas com cascalho",extreme_hills_plus_trees:"Floresta com vento",extreme_hills_plus_trees_mutated:"Floresta com vento (variante)",grove:"Bosque nevado",meadow:"Prado",savanna_mutated:"Savana fragmentada",savanna_plateau_mutated:"Planalto fragmentado",snowy_slopes:"Encostas nevadas",basalt_deltas:"Deltas de basalto",birch_forest:"Floresta de bétulas",birch_forest_hills:"Colinas de bétulas",birch_forest_hills_mutated:"Colinas de bétulas altas",birch_forest_mutated:"Floresta de bétulas antiga",flower_forest:"Floresta de flores",forest:"Floresta",forest_hills:"Colinas da floresta",mangrove_swamp:"Pântano de mangue",plains:"Planície",river:"Rio",roofed_forest:"Floresta escura",roofed_forest_mutated:"Floresta escura (variante)",sunflower_plains:"Planície de girassóis",swampland:"Pântano",swampland_mutated:"Pântano (variante)",savanna:"Savana",savanna_plateau:"Planalto da savana",beach:"Praia",cold_beach:"Praia nevada",cold_ocean:"Oceano frio",cold_taiga:"Taiga nevada",cold_taiga_hills:"Colinas de taiga nevada",cold_taiga_mutated:"Taiga nevada (variante)",deep_cold_ocean:"Oceano frio profundo",deep_frozen_ocean:"Oceano congelado profundo",deep_lukewarm_ocean:"Oceano morno profundo",deep_ocean:"Oceano profundo",deep_warm_ocean:"Oceano quente profundo",desert:"Deserto",desert_hills:"Colinas do deserto",desert_mutated:"Deserto (variante)",dripstone_caves:"Cavernas de espeleotemas",frozen_ocean:"Oceano congelado",frozen_peaks:"Picos congelados",frozen_river:"Rio congelado",ice_plains:"Planície nevada",ice_plains_spikes:"Picos de gelo",jagged_peaks:"Picos irregulares",legacy_frozen_ocean:"Oceano congelado (antigo)",lukewarm_ocean:"Oceano morno",lush_caves:"Cavernas exuberantes",mega_taiga:"Taiga de pinheiros antigos",mega_taiga_hills:"Colinas de pinheiros antigos",mesa:"Badlands",mesa_bryce:"Badlands erodidas",mesa_plateau:"Planalto de badlands",mesa_plateau_mutated:"Planalto de badlands (variante)",mesa_plateau_stone:"Badlands arborizadas",mesa_plateau_stone_mutated:"Badlands arborizadas (variante)",mushroom_island:"Campos de cogumelos",mushroom_island_shore:"Costa de cogumelos",ocean:"Oceano",pale_garden:"Jardim pálido",redwood_taiga_hills_mutated:"Colinas de abetos antigos",redwood_taiga_mutated:"Taiga de abetos antigos",stone_beach:"Costa pedregosa",stony_peaks:"Picos pedregosos",taiga:"Taiga",taiga_hills:"Colinas da taiga",taiga_mutated:"Taiga (variante)",warm_ocean:"Oceano quente",deep_dark:"Escuro profundo",soulsand_valley:"Vale de areia das almas",sulfur_caves:"Cavernas de enxofre",crimson_forest:"Floresta carmesim",hell:"Vale do Nether",warped_forest:"Floresta distorcida",the_end:"The End"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D=null,SP={},KEYS=[],BIOS=[],R=[],cur=null,view="pokemon",bioSel="";
+const bn=b=>typeof b==="number"?(BN[BIOS[b]]||BIOS[b]):(BN[b]||String(b).replace(/_/g," "));
+const nome=k=>SP[k]?.n||k;
+const pk=(i,big)=>i>=0?`<span class="pk${big?' big':''}" style="background-position:-${(i%32)*(big?136:68)}px -${Math.floor(i/32)*(big?112:56)}px"></span>`:'<span class="pk"></span>';
+const hashOf=k=>k.replace(/_/g,"-");
+const keyOf=h=>h.replace(/-/g,"_");
+const tyBadge=t=>`<span class="ty" style="background:${(TIPOS[t]||["",""+"#888"])[1]}">${esc((TIPOS[t]||[t])[0])}</span>`;
+const lvTxt=nv=>nv?`Nv. ${nv[0]}–${nv[1]}`:"";
+function bioList(b){
+  if(!b||!b.length)return '<p class="note">Sem bioma fixo.</p>';
+  const nomes=[...new Set(b.map(bn))].sort((a,c)=>a.localeCompare(c,"pt"));
+  const chips=nomes.map(n=>`<span>${esc(n)}</span>`).join("");
+  return nomes.length>14?`<details><summary>${nomes.length} biomas (ver todos)</summary><div class="bios">${chips}</div></details>`:`<div class="bios">${chips}</div>`;
+}
+function regraCard(r,extra=""){
+  const conds=(r.c||[]).map(c=>`<li>${esc(c)}</li>`).join("")+(r.x||[]).map(x=>`<li>Bônus de chance ${esc(x)}</li>`).join("")+(r.f?`<li>Forma: ${esc(r.f)}</li>`:"");
+  let bando="";
+  if(r.bd){
+    const mem=[...new Set(r.bd.m.map(m=>m.e))].map(e=>SP[e]?`<button class="lnk" data-go="${esc(e)}">${esc(nome(e))}</button>`:esc(e)).join(", ");
+    const lider=r.bd.m.filter(m=>m.ld).map(m=>esc(nome(m.e))+(m.al?" (Alfa)":"")).join(", ");
+    bando=`<p class="note">Bando de até ${r.bd.max}: ${mem}${lider?` · líder: ${lider}`:""}</p>`;
+  }
+  return `<div class="card"><div class="k"><span class="rar r${r.r}">${RAR[r.r]||"?"}</span><span>${esc(HAB[r.h]||"")}</span><span class="lv">${lvTxt(r.nv)}</span><span class="note" style="margin:0">peso ${esc(r.p)}</span>${r.l?'<span class="chip ob">Só com Poké-lanche</span>':""}${extra}</div>${bando}${conds?`<ul class="conds">${conds}</ul>`:""}${bioList(r.b)}</div>`;
+}
+function raiz(k){let x=k,n=0;while(n++<8){const s=SP[x];const p=s?.pre&&SP[s.pre]?s.pre:(s?.from||[])[0];if(!p||p===x)break;x=p}return x}
+function arvore(k,alvo,seen=new Set()){
+  const s=SP[k];let h=`<div class="evn"><button class="${k===alvo?"cur":""}" data-go="${esc(k)}">${esc(nome(k))}</button></div>`;
+  if(seen.has(k))return h;seen.add(k);
+  for(const e of s?.ev||[]){
+    h+=`<div style="padding-left:22px" class="evo"><div class="evn"><span class="how">→ ${esc(e.m.join(" · "))}${e.mv.length?` · aprende ${esc(e.mv.join(", "))}`:""}</span></div>${arvore(e.to,alvo,seen)}</div>`;
+  }
+  return h;
+}
+function abrir(k){
+  cur=k;const s=SP[k];const el=$("entry");
+  if(!s){el.innerHTML='<p class="empty">Escolha um Pokémon na lista.</p>';return}
+  document.querySelectorAll(".row.on").forEach(r=>r.classList.remove("on"));
+  const row=document.querySelector(`.row[data-k="${CSS.escape(k)}"]`);row&&row.classList.add("on");
+  const regras=s.sp.map(i=>R[i]);
+  const nat=regras.filter(r=>!r.l),lan=regras.filter(r=>r.l);
+  const ord=(a,b)=>a.r-b.r||b.p-a.p;
+  let h=`<button class="lnk back" id="voltar">← Voltar à lista</button><div class="head">${pk(s.i,1)}<span class="dex">#${String(s.d).padStart(4,"0")}</span><h2 class="big">${esc(s.n)}</h2><div class="tys">${s.t.map(tyBadge).join(" ")}</div></div>`;
+  const lbs=s.lb.filter(l=>LB[l]).map(l=>`<span class="chip lb">${LB[l]}</span>`).join("");
+  h+=`<h2>Como obter</h2><div class="chips">${s.ob.length?s.ob.map(o=>`<span class="chip ob">${MET[o]||o}</span>`).join(""):'<span class="chip">Sem forma de obter no addon por enquanto</span>'}${lbs}</div>`;
+  const ex=[];
+  if(s.ob.includes("evolucao"))ex.push(`Evolui de ${(s.from||[]).map(f=>`<button class="lnk" data-go="${esc(f)}">${esc(nome(f))}</button>`).join(", ")}.`);
+  if(s.ob.includes("ovo"))ex.push("Sai de ovo na criação (pasto) com um casal compatível da mesma linha.");
+  if(s.ob.includes("fossil"))ex.push("Revivido na máquina de fósseis.");
+  if(s.ob.includes("ritual"))ex.push(`Invocado no altar de ritual lendário (nível 70): ${esc(s.rit)}.`);
+  if(s.ob.includes("ginasio"))ex.push("Recompensa de um líder de ginásio (nível 50, na Master Ball).");
+  if(s.ob.includes("mega"))ex.push(`Mega Evolução em batalha, com a Mega Pedra de ${esc(nome(k.replace(/_mega.*$/,"")))}.`);
+  if(s.ob.includes("forma"))ex.push("Forma de batalha: Greninja com Battle Bond (Boné do Ash).");
+  if(s.rd.length)ex.push(`Aparece em raids de ${s.rd.sort().map(n=>n+"★").join(", ")}.`);
+  if(ex.length)h+=`<ul class="conds">${ex.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  const megas=KEYS.filter(x=>x.startsWith(k+"_mega"));
+  if(megas.length)h+=`<p class="note">Mega: ${megas.map(m=>`<button class="lnk" data-go="${esc(m)}">${esc(nome(m))}</button>`).join(", ")}</p>`;
+  const r0=raiz(k),arv=arvore(r0,k);
+  h+=`<h2>Evolução</h2>${(SP[r0].ev.length)?`<div class="evo">${arv}</div>`:'<p class="note">Este Pokémon não evolui.</p>'}`;
+  h+=`<h2>Spawn natural</h2>${nat.length?nat.sort(ord).map(r=>regraCard(r)).join(""):'<p class="note">Não nasce sozinho no mundo.</p>'}`;
+  if(lan.length)h+=`<h2>Com Poké-lanche</h2><p class="note">Só aparecem perto de um Poké-lanche.</p>${lan.sort(ord).map(r=>regraCard(r)).join("")}`;
+  if(s.bd.length)h+=`<h2>Dentro de bandos</h2><p class="note">Pode vir junto no bando de outro Pokémon.</p>${s.bd.map(i=>R[i]).sort(ord).map(r=>regraCard(r,`<span>bando de <button class="lnk" data-go="${esc(r.e)}">${esc(nome(r.e))}</button></span>`)).join("")}`;
+  if(s.hb&&s.hb.length)h+=`<h2>Habitats do Cobblemon</h2><p class="note">Aparece perto do bloco de habitat destas estruturas. Veja todos na aba <a href="index.html#habitats">Habitats</a>.</p>${s.hb.map(x=>`<div class="card"><div class="k"><span class="rar r${x.r}">${RAR[x.r]||'?'}</span><b>${esc(x.n)}</b><span class="lv">${lvTxt(x.nv)}</span>${x.ho!=='sempre'?`<span>${x.ho==='dia'?'de dia':'à noite'}</span>`:''}</div><div class="bios">${x.b.map(b=>`<span>${esc(b)}</span>`).join('')}</div></div>`).join('')}`;
+  if(s.pe.length)h+=`<h2>Pesca</h2>${s.pe.sort(ord).map(r=>regraCard({...r,h:"",x:[]})).join("")}`;
+  el.innerHTML=h;
+  $("scr").classList.add("open");
+}
+function filtrados(){
+  const q=$("q").value.trim().toLowerCase(),t=$("fTipo").value,m=$("fMet").value,b=$("fBio").value;
+  const bi=b===""?-1:+b;
+  return KEYS.filter(k=>{const s=SP[k];
+    if(q&&!(s.n.toLowerCase().includes(q)||String(s.d)===q.replace(/^#?0*/,"")||k.includes(q)))return false;
+    if(t&&!s.t.includes(t))return false;
+    if(m&&!s.ob.includes(m))return false;
+    if(bi>=0&&!s.sp.some(i=>R[i].b.includes(bi))&&!s.bd.some(i=>R[i].b.includes(bi)))return false;
+    return true});
+}
+function lista(){
+  const ks=filtrados();
+  $("cnt").textContent=`${ks.length} de ${KEYS.length} Pokémon e formas`;
+  $("list").innerHTML=ks.map(k=>{const s=SP[k];return`<button class="row${k===cur?" on":""}" role="listitem" data-k="${esc(k)}">${pk(s.i)}<span class="num">#${String(s.d).padStart(4,"0")}</span><span class="nm">${esc(s.n)}</span><span class="tys">${s.t.map(t=>`<span class="dot" title="${esc((TIPOS[t]||[t])[0])}" style="background:${(TIPOS[t]||[0,"#888"])[1]}"></span>`).join("")}</span></button>`}).join("")||'<p class="empty">Nenhum Pokémon com esses filtros.</p>';
+}
+function biomas(){
+  const opts=BIOS.map((b,i)=>[i,bn(i)]).sort((a,c)=>a[1].localeCompare(c[1],"pt"));
+  const sel=bioSel===""?opts[0][0]:+bioSel;
+  const naoLanche=R.map((r,i)=>[r,i]).filter(([r])=>!r.l&&r.b.includes(sel));
+  const por=[[],[],[],[],[]];
+  const visto=new Map();
+  for(const[r]of naoLanche){const key=r.e+"|"+r.r+"|"+r.h;if(visto.has(key))continue;visto.set(key,1);por[r.r]?.push(r)}
+  let h=`<div class="head"><h2 class="big">${esc(bn(sel))}</h2></div><p class="note">Pokémon que nascem sozinhos neste bioma (sem contar o Poké-lanche), por raridade. Alguns só aparecem em cavernas, à noite ou com outras condições: clique para ver a ficha completa.</p><label class="note" for="bsel">Bioma</label><select id="bsel" style="height:46px;border-radius:10px;padding:0 12px;border:1px solid var(--line);background:var(--bg);width:min(100%,360px);display:block;margin-bottom:8px">${opts.map(([i,n])=>`<option value="${i}"${i===sel?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
+  por.forEach((l,i)=>{if(!l.length)return;l.sort((a,c)=>c.p-a.p);h+=`<h2 class="r${i}">${RAR[i]} (${l.length})</h2><div class="bgrid">${l.map(r=>`<button class="brow" data-go="${esc(r.e)}"><span>${esc(nome(r.e))}</span><span class="note" style="margin:0">${esc(HAB[r.h])} · ${lvTxt(r.nv)}</span></button>`).join("")}</div>`});
+  $("entry").innerHTML=h;$("scr").classList.add("open");
+  $("bsel").addEventListener("change",e=>{bioSel=e.target.value;biomas()});
+}
+function rota(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  view=h==="biomas"?"biomas":"pokemon";
+  $("tPk").classList.toggle("on",view==="pokemon");$("tBi").classList.toggle("on",view==="biomas");
+  $("ctl").style.display=view==="biomas"?"none":"";
+  $("list").parentElement.style.display=view==="biomas"?"none":"";
+  $("scr").style.gridTemplateColumns=view==="biomas"?"minmax(0,1fr)":"";
+  if(view==="biomas"){biomas();return}
+  const k=keyOf(h);
+  if(SP[k])abrir(k);else{abrir(cur||KEYS[0]);if(!h||h==="pokemon")$("scr").classList.remove("open")}
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){location.hash=hashOf(g.dataset.go);window.scrollTo({top:0});return}
+  const r=e.target.closest(".row");if(r){location.hash=hashOf(r.dataset.k);return}
+  if(e.target.id==="voltar"){$("scr").classList.remove("open");history.replaceState(null,"","#pokemon")}
+});
+for(const id of["q","fTipo","fMet","fBio"])$(id).addEventListener("input",lista);
+window.addEventListener("hashchange",rota);
+fetch("pokedex.json").then(r=>r.json()).then(d=>{
+  D=d;SP=d.sp;BIOS=d.bios;R=d.R;
+  KEYS=Object.keys(SP).sort((a,b)=>SP[a].d-SP[b].d||a.length-b.length||a.localeCompare(b));
+  $("fTipo").innerHTML+=Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+  $("fMet").innerHTML+=Object.entries(MET).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  $("fBio").innerHTML+=BIOS.map((b,i)=>[i,bn(i)]).sort((a,c)=>a[1].localeCompare(c[1],"pt")).map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join("");
+  lista();rota();
+}).catch(()=>{$("entry").innerHTML='<p class="empty">Não foi possível carregar os dados.</p>'});
+}
+</script>
+</body>
+</html>
