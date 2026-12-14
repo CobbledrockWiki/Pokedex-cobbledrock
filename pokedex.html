@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pokédex CobbleDrock</title>
+<meta name="claude:search" content="Pokédex do addon CobbleDrock: lista de Pokémon com tipos, evolução e onde cada um nasce, com filtros por tipo, bioma e forma de obter, e visão por bioma. Ficha com spawns, bandos, habitats e Ultra Space. Estilo de wiki de mod em tema escuro verde.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <link rel="icon" href="logo.png">
@@ -35,7 +36,7 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.01em;margin:
 .screen{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px}
 .count{font-size:14px;color:var(--mut);margin:0 0 8px}
 .list{display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:12px;padding-right:4px}
-.row{display:grid;grid-template-columns:44px 48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;cursor:pointer;min-height:48px;width:100%}
+.row{display:grid;grid-template-columns:32px 48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;cursor:pointer;min-height:48px;width:100%}
 .row:hover{background:var(--soft)}.row.on{background:var(--soft);border-color:var(--red)}
 .num{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
 .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -85,8 +86,8 @@ nav a{flex:none;padding:10px 12px;border-radius:10px;color:var(--mute);text-deco
 nav a:hover{color:var(--ink);background:var(--card)}
 nav a[aria-current]{color:#0d110e;background:var(--g)}
 nav a.ext{color:var(--gem)}
-.pk{display:inline-block;width:68px;height:56px;flex:none;image-rendering:pixelated;background:url(sprites.webp) 0 0/2176px auto;vertical-align:middle;margin:-8px -10px -8px -14px}
-.pk.big{width:136px;height:112px;background-size:4352px auto;margin:0 -10px -10px -16px}
+.pk{display:inline-block;width:32px;height:32px;flex:none;image-rendering:pixelated;background:url(pokes.webp) 0 0/1024px auto;vertical-align:middle}
+.pk.big{width:96px;height:96px;background-size:3072px auto}
 .chip{color:var(--ink)}
 @media(max-width:600px){.brand span{display:none}}
 </style>
@@ -95,7 +96,7 @@ nav a.ext{color:var(--gem)}
 <header class="wh"><div class="wrap wtop">
 <a class="brand" href="index.html#inicio"><img src="logo.png" alt=""><span>CobbleDrock Wiki</span></a>
 <nav id="nav">
-<a href="index.html#inicio">Início</a><a href="pokedex.html" aria-current="page">Pokédex</a><a href="index.html#maquinas">Máquinas</a><a href="index.html#itens">Itens</a><a href="index.html#habitats">Habitats</a><a href="index.html#formas">Formas</a><a href="index.html#mundo">Mundo</a><a href="index.html#creditos">Créditos</a><a href="index.html#download">Download</a>
+<a href="index.html#inicio">Início</a><a href="pokedex.html" aria-current="page">Pokédex</a><a href="index.html#maquinas">Máquinas</a><a href="index.html#itens">Itens</a><a href="index.html#habitats">Habitats</a><a href="index.html#formas">Formas</a><a href="index.html#gimmicks">Gimmicks</a><a href="index.html#mundo">Mundo</a><a href="index.html#creditos">Créditos</a><a href="index.html#download">Download</a>
 </nav></div></header>
 <header class="shell">
   <div class="top">
@@ -116,7 +117,7 @@ nav a.ext{color:var(--gem)}
 <script>
 {
 const TIPOS={normal:["Normal","#9a9a7a"],fire:["Fogo","#e8662c"],water:["Água","#3d7fe0"],electric:["Elétrico","#d9b100"],grass:["Planta","#4c9f38"],ice:["Gelo","#3fb3c4"],fighting:["Lutador","#b8322a"],poison:["Venenoso","#93399a"],ground:["Terrestre","#b58a3a"],flying:["Voador","#7d8fe0"],psychic:["Psíquico","#e8487a"],bug:["Inseto","#8ea312"],rock:["Pedra","#a8913a"],ghost:["Fantasma","#62508f"],dragon:["Dragão","#5a3ee0"],dark:["Sombrio","#5a463a"],steel:["Aço","#7b8a9a"],fairy:["Fada","#d36fbd"]};
-const MET={natural:"Spawn natural",bando:"Em bando",lanche:"Poké-lanche",pesca:"Pesca",raid:"Raid",evolucao:"Evolução",ovo:"Ovo (criação)",fossil:"Máquina de fósseis",ritual:"Ritual lendário",ginasio:"Recompensa de ginásio",mega:"Mega Evolução",forma:"Forma especial",habitat:"Habitat do Cobblemon"};
+const MET={natural:"Spawn natural",bando:"Em bando",lanche:"Poké-lanche",pesca:"Pesca",raid:"Raid",evolucao:"Evolução",ovo:"Ovo (criação)",fossil:"Máquina de fósseis",ritual:"Ritual lendário",ginasio:"Recompensa de ginásio",mega:"Mega Evolução",forma:"Forma especial",habitat:"Habitat do Cobblemon",ultra:"Ultra Space"};
 const RAR=["Comum","Incomum","Raro","Ultra-raro","Alfa"];
 const HAB={c:"Terra",s:"Debaixo d'água",p:"Superfície da água",f:"Fundo da água"};
 const LB={legendary:"Lendário",mythical:"Mítico",ultra_beast:"Ultracriatura",paradox:"Paradoxo",starter:"Inicial",baby:"Bebê",fossil:"Fóssil",mega:"Mega",mega_z:"Mega Z",restricted:"Restrito",alolan_form:"Forma de Alola",galarian_form:"Forma de Galar",hisuian_form:"Forma de Hisui",paldean_form:"Forma de Paldea"};
@@ -126,7 +127,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let D=null,SP={},KEYS=[],BIOS=[],R=[],cur=null,view="pokemon",bioSel="";
 const bn=b=>typeof b==="number"?(BN[BIOS[b]]||BIOS[b]):(BN[b]||String(b).replace(/_/g," "));
 const nome=k=>SP[k]?.n||k;
-const pk=(i,big)=>i>=0?`<span class="pk${big?' big':''}" style="background-position:-${(i%32)*(big?136:68)}px -${Math.floor(i/32)*(big?112:56)}px"></span>`:'<span class="pk"></span>';
+const pk=(d,big)=>d>0&&d<=1067?`<span class="pk${big?' big':''}" style="background-position:-${((d-1)%32)*(big?96:32)}px -${Math.floor((d-1)/32)*(big?96:32)}px"></span>`:'<span class="pk"></span>';
 const hashOf=k=>k.replace(/_/g,"-");
 const keyOf=h=>h.replace(/-/g,"_");
 const tyBadge=t=>`<span class="ty" style="background:${(TIPOS[t]||["",""+"#888"])[1]}">${esc((TIPOS[t]||[t])[0])}</span>`;
@@ -164,7 +165,7 @@ function abrir(k){
   const regras=s.sp.map(i=>R[i]);
   const nat=regras.filter(r=>!r.l),lan=regras.filter(r=>r.l);
   const ord=(a,b)=>a.r-b.r||b.p-a.p;
-  let h=`<button class="lnk back" id="voltar">← Voltar à lista</button><div class="head">${pk(s.i,1)}<span class="dex">#${String(s.d).padStart(4,"0")}</span><h2 class="big">${esc(s.n)}</h2><div class="tys">${s.t.map(tyBadge).join(" ")}</div></div>`;
+  let h=`<button class="lnk back" id="voltar">← Voltar à lista</button><div class="head">${pk(s.d,1)}<span class="dex">#${String(s.d).padStart(4,"0")}</span><h2 class="big">${esc(s.n)}</h2><div class="tys">${s.t.map(tyBadge).join(" ")}</div></div>`;
   const lbs=s.lb.filter(l=>LB[l]).map(l=>`<span class="chip lb">${LB[l]}</span>`).join("");
   h+=`<h2>Como obter</h2><div class="chips">${s.ob.length?s.ob.map(o=>`<span class="chip ob">${MET[o]||o}</span>`).join(""):'<span class="chip">Sem forma de obter no addon por enquanto</span>'}${lbs}</div>`;
   const ex=[];
@@ -175,6 +176,7 @@ function abrir(k){
   if(s.ob.includes("ginasio"))ex.push("Recompensa de um líder de ginásio (nível 50, na Master Ball).");
   if(s.ob.includes("mega"))ex.push(`Mega Evolução em batalha, com a Mega Pedra de ${esc(nome(k.replace(/_mega.*$/,"")))}.`);
   if(s.ob.includes("forma"))ex.push("Forma de batalha: Greninja com Battle Bond (Boné do Ash).");
+  if(s.ob.includes("ultra"))ex.push("Aparece no Ultra Space, a dimensão aberta pelos buracos de minhoca Ultra (veja a aba Mundo).");
   if(s.rd.length)ex.push(`Aparece em raids de ${s.rd.sort().map(n=>n+"★").join(", ")}.`);
   if(ex.length)h+=`<ul class="conds">${ex.map(x=>`<li>${x}</li>`).join("")}</ul>`;
   const megas=KEYS.filter(x=>x.startsWith(k+"_mega"));
@@ -185,6 +187,7 @@ function abrir(k){
   if(lan.length)h+=`<h2>Com Poké-lanche</h2><p class="note">Só aparecem perto de um Poké-lanche.</p>${lan.sort(ord).map(r=>regraCard(r)).join("")}`;
   if(s.bd.length)h+=`<h2>Dentro de bandos</h2><p class="note">Pode vir junto no bando de outro Pokémon.</p>${s.bd.map(i=>R[i]).sort(ord).map(r=>regraCard(r,`<span>bando de <button class="lnk" data-go="${esc(r.e)}">${esc(nome(r.e))}</button></span>`)).join("")}`;
   if(s.hb&&s.hb.length)h+=`<h2>Habitats do Cobblemon</h2><p class="note">Aparece perto do bloco de habitat destas estruturas. Veja todos na aba <a href="index.html#habitats">Habitats</a>.</p>${s.hb.map(x=>`<div class="card"><div class="k"><span class="rar r${x.r}">${RAR[x.r]||'?'}</span><b>${esc(x.n)}</b><span class="lv">${lvTxt(x.nv)}</span>${x.ho!=='sempre'?`<span>${x.ho==='dia'?'de dia':'à noite'}</span>`:''}</div><div class="bios">${x.b.map(b=>`<span>${esc(b)}</span>`).join('')}</div></div>`).join('')}`;
+  if(s.us)h+=`<h2>Ultra Space</h2><p class="note">Nasce no chão do Ultra Space, perto do jogador. Veja como entrar na aba <a href="index.html#mundo">Mundo</a>.</p><div class="card"><div class="k"><span class="rar r${s.us.r}">${RAR[s.us.r]||'?'}</span><span class="lv">${lvTxt(s.us.nv)}</span></div><div class="bios">${s.us.b.map(b=>`<span>${esc(b)}</span>`).join('')}</div></div>`;
   if(s.pe.length)h+=`<h2>Pesca</h2>${s.pe.sort(ord).map(r=>regraCard({...r,h:"",x:[]})).join("")}`;
   el.innerHTML=h;
   $("scr").classList.add("open");
@@ -202,7 +205,7 @@ function filtrados(){
 function lista(){
   const ks=filtrados();
   $("cnt").textContent=`${ks.length} de ${KEYS.length} Pokémon e formas`;
-  $("list").innerHTML=ks.map(k=>{const s=SP[k];return`<button class="row${k===cur?" on":""}" role="listitem" data-k="${esc(k)}">${pk(s.i)}<span class="num">#${String(s.d).padStart(4,"0")}</span><span class="nm">${esc(s.n)}</span><span class="tys">${s.t.map(t=>`<span class="dot" title="${esc((TIPOS[t]||[t])[0])}" style="background:${(TIPOS[t]||[0,"#888"])[1]}"></span>`).join("")}</span></button>`}).join("")||'<p class="empty">Nenhum Pokémon com esses filtros.</p>';
+  $("list").innerHTML=ks.map(k=>{const s=SP[k];return`<button class="row${k===cur?" on":""}" role="listitem" data-k="${esc(k)}">${pk(s.d)}<span class="num">#${String(s.d).padStart(4,"0")}</span><span class="nm">${esc(s.n)}</span><span class="tys">${s.t.map(t=>`<span class="dot" title="${esc((TIPOS[t]||[t])[0])}" style="background:${(TIPOS[t]||[0,"#888"])[1]}"></span>`).join("")}</span></button>`}).join("")||'<p class="empty">Nenhum Pokémon com esses filtros.</p>';
 }
 function biomas(){
   const opts=BIOS.map((b,i)=>[i,bn(i)]).sort((a,c)=>a[1].localeCompare(c[1],"pt"));
