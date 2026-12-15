@@ -59,7 +59,7 @@ section.on{display:block}
 .sub{font-size:14px;color:var(--mute)}
 ol.steps{padding-left:1.3em}ol.steps li{margin:.35em 0}
 .ic,.pk{display:inline-block;width:32px;height:32px;flex:none;image-rendering:pixelated;background-size:1024px auto;vertical-align:middle}
-.ic{background-image:url(icones.webp)}.pk{background-image:url(pokes.webp)}
+.ic{background-image:url(icones.webp?v=20261215)}.pk{background-image:url(pokes.webp?v=20261215)}
 .pk.big{width:48px;height:48px;background-size:1536px auto}
 .mach{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
 .rg{display:grid;grid-template-columns:repeat(3,44px);gap:3px;background:var(--line);padding:3px;border-radius:8px;width:max-content}
@@ -342,7 +342,7 @@ const recHTML=(o,r)=>`<div class="rec"><div class="recrow">${grid(r)}<span class
 
 const GMAX=[['venusaur',3],['charizard',6],['blastoise',9],['butterfree',12],['pikachu',25],['meowth',52],['machamp',68],['gengar',94],['kingler',99],['lapras',131],['eevee',133],['snorlax',143],['garbodor',569],['melmetal',809],['rillaboom',812],['cinderace',815],['inteleon',818],['corviknight',823],['orbeetle',826],['drednaw',834],['coalossal',839],['flapple',841],['appletun',842],['sandaconda',844],['toxtricity',849],['centiskorch',851],['hatterene',858],['grimmsnarl',861],['alcremie',869],['copperajah',879],['duraludon',884],['urshifu',892]];
 $('#gmax').innerHTML=GMAX.map(([k,d])=>`<a class="card go" href="pokedex.html#${k}" style="display:flex;align-items:center;gap:10px;padding:10px 14px">${sp(d-1,'pk')}<span>${k[0].toUpperCase()+k.slice(1)}</span></a>`).join('');
-fetch('dados.json').then(r=>r.json()).then(D=>{
+fetch('dados.json?v=20261215').then(r=>r.json()).then(D=>{
 const byId=Object.fromEntries(D.itens.map(o=>[o.id,o]));
 $('#stats').innerHTML=[['1–9','Gerações'],[D.itens.length,'itens'],[D.hab.length,'habitats'],[D.gyms.length,'ginásios'],[D.roda.length+D.segura.length+D.natural.length+D.batalha.length+1,'Pokémon com formas']].map(x=>`<div><b>${esc(x[0])}</b>${x[1]}</div>`).join('');
 

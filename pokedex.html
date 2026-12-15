@@ -86,7 +86,7 @@ nav a{flex:none;padding:10px 12px;border-radius:10px;color:var(--mute);text-deco
 nav a:hover{color:var(--ink);background:var(--card)}
 nav a[aria-current]{color:#0d110e;background:var(--g)}
 nav a.ext{color:var(--gem)}
-.pk{display:inline-block;width:32px;height:32px;flex:none;image-rendering:pixelated;background:url(pokes.webp) 0 0/1024px auto;vertical-align:middle}
+.pk{display:inline-block;width:32px;height:32px;flex:none;image-rendering:pixelated;background:url(pokes.webp?v=20261215) 0 0/1024px auto;vertical-align:middle}
 .pk.big{width:96px;height:96px;background-size:3072px auto}
 .chip{color:var(--ink)}
 @media(max-width:600px){.brand span{display:none}}
@@ -237,7 +237,7 @@ document.addEventListener("click",e=>{
 });
 for(const id of["q","fTipo","fMet","fBio"])$(id).addEventListener("input",lista);
 window.addEventListener("hashchange",rota);
-fetch("pokedex.json").then(r=>r.json()).then(d=>{
+fetch("pokedex.json?v=20261215").then(r=>r.json()).then(d=>{
   D=d;SP=d.sp;BIOS=d.bios;R=d.R;
   KEYS=Object.keys(SP).sort((a,b)=>SP[a].d-SP[b].d||a.length-b.length||a.localeCompare(b));
   $("fTipo").innerHTML+=Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
