@@ -64,7 +64,11 @@ ol.steps{padding-left:1.3em}ol.steps li{margin:.35em 0}
 .mach{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
 .rg{display:grid;grid-template-columns:repeat(3,44px);gap:3px;background:var(--line);padding:3px;border-radius:8px;width:max-content}
 .rg div{width:44px;height:44px;background:var(--bg2);display:grid;place-items:center;font-size:9px;line-height:1.05;text-align:center;color:var(--mute);overflow:hidden;padding:2px}
-.rec{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+.rec{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.recrow{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.recinfo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.slot{position:relative;width:60px;height:60px;flex:none;display:grid;place-items:center;background:var(--bg2);border:2px solid var(--g2);border-radius:10px;box-shadow:0 0 14px rgba(155,225,93,.18)}
+.slot b{position:absolute;right:4px;bottom:1px;font:700 15px "Chakra Petch",sans-serif;color:#fff;text-shadow:1px 1px 0 #000}
 .rec .arrow{color:var(--g);font-size:22px}
 .lugar{font-size:13px;color:var(--gem);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -334,7 +338,7 @@ $('#autor').innerHTML=AUT.map(([n,t])=>`<div class="card"><h3>${esc(n)}</h3><p c
 
 const grid=r=>{if(r.g){const rows=[...r.g];while(rows.length<3)rows.push([]);return '<div class="rg">'+rows.flatMap(row=>[0,1,2].map(i=>row[i])).map(c=>`<div title="${esc(c?.[0]||'')}">${c?(c[1]>=0?sp(c[1]):esc(c[0])):''}</div>`).join('')+'</div>'}
 return '<div class="chips">'+r.i.map(c=>`<span class="chip">${c[1]>=0?sp(c[1]):''}${esc(c[0])}</span>`).join('')+'</div>'};
-const recHTML=(o,r)=>`<div class="rec">${grid(r)}<span class="arrow">→</span><span class="chip">${sp(o.p)}${esc(o.n)}${r.n>1?' ×'+r.n:''}</span><span class="lugar">${esc(r.l)}</span></div>`;
+const recHTML=(o,r)=>`<div class="rec"><div class="recrow">${grid(r)}<span class="arrow">→</span><span class="slot" title="${esc(o.n)}">${o.p>=0?spb(o.p):''}${r.n>1?`<b>${r.n}</b>`:''}</span></div><div class="recinfo"><span class="chip">${esc(o.n)}${r.n>1?' ×'+r.n:''}</span><span class="lugar">${esc(r.l)}</span></div></div>`;
 
 const GMAX=[['venusaur',3],['charizard',6],['blastoise',9],['butterfree',12],['pikachu',25],['meowth',52],['machamp',68],['gengar',94],['kingler',99],['lapras',131],['eevee',133],['snorlax',143],['garbodor',569],['melmetal',809],['rillaboom',812],['cinderace',815],['inteleon',818],['corviknight',823],['orbeetle',826],['drednaw',834],['coalossal',839],['flapple',841],['appletun',842],['sandaconda',844],['toxtricity',849],['centiskorch',851],['hatterene',858],['grimmsnarl',861],['alcremie',869],['copperajah',879],['duraludon',884],['urshifu',892]];
 $('#gmax').innerHTML=GMAX.map(([k,d])=>`<a class="card go" href="pokedex.html#${k}" style="display:flex;align-items:center;gap:10px;padding:10px 14px">${sp(d-1,'pk')}<span>${k[0].toUpperCase()+k.slice(1)}</span></a>`).join('');
